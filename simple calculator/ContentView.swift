@@ -1,59 +1,40 @@
-//
-//  ContentView.swift
-//  simple calculator
-//
-//  Created by Adam Khan on 7/11/26.
-//
-
 import SwiftUI
-import SwiftData
 
 struct ContentView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Query private var items: [Item]
+
+    @State private var number1 = ""
+    @State private var number2 = ""
+    @State private var result = ""
 
     var body: some View {
-        NavigationSplitView {
-            List {
-                ForEach(items) { item in
-                    NavigationLink {
-                        Text("Item at \(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))")
-                    } label: {
-                        Text(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))
-                    }
-                }
-                .onDelete(perform: deleteItems)
-            }
-            .navigationSplitViewColumnWidth(min: 180, ideal: 200)
-            .toolbar {
-                ToolbarItem {
-                    Button(action: addItem) {
-                        Label("Add Item", systemImage: "plus")
-                    }
-                }
-            }
-        } detail: {
-            Text("Select an item")
-        }
-    }
 
-    private func addItem() {
-        withAnimation {
-            let newItem = Item(timestamp: Date())
-            modelContext.insert(newItem)
-        }
-    }
+        VStack(spacing: 20) {
 
-    private func deleteItems(offsets: IndexSet) {
-        withAnimation {
-            for index in offsets {
-                modelContext.delete(items[index])
+            Text("Simple Calculator")
+                .font(.largeTitle)
+            
+            TextField("First Number", text: $number1)
+                .textFieldStyle(.roundedBorder)
+
+            TextField("Second Number", text: $number2)
+                .textFieldStyle(.roundedBorder)
+
+            Button("Add") {
+
+                let num1 = Double(number1) ?? 0
+                let num2 = Double(number2) ?? 0
+
+                result = "\(num1 + num2)"
             }
+
+            Text("Result: \(result)")
+                .font(.title2)
+
         }
+        .padding()
     }
 }
 
 #Preview {
     ContentView()
-        .modelContainer(for: Item.self, inMemory: true)
 }
